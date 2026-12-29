@@ -1,4 +1,4 @@
-  \<!doctype html>
+<!doctype html>
   <html lang="pt-PT">
   <head>
     <meta charset="utf-8">
@@ -27,6 +27,11 @@
       .status{font-size:13px;color:#667085;margin-bottom:8px}
       .clock{font-size:clamp(42px,10vw,76px);font-weight:700;letter-spacing:-2px;font-variant-numeric:tabular-nums;margin:8px 0 18px}
       .controls{display:flex;justify-content:center;flex-wrap:wrap;gap:10px}
+      .timer-position{display:flex;justify-content:center;align-items:center;gap:9px;margin:4px 0 6px;font-size:13px;font-weight:700;color:#aab3c1}
+      .timer-dots{display:inline-flex;align-items:center;gap:5px}
+      .timer-dot{width:7px;height:7px;border-radius:50%;background:#4e5867;transition:width .18s ease,background-color .18s ease}
+      .timer-dot.active{width:18px;border-radius:5px;background:#779bff}
+      #swipeArea{touch-action:pan-y}
       button{border:0;border-radius:10px;padding:11px 15px;font-weight:700;font-size:14px;cursor:pointer;background:#e9edf4;color:#172033}
       button:disabled{opacity:.45;cursor:not-allowed}
       button:focus-visible,input:focus-visible{outline:3px solid #91adff;outline-offset:2px}
@@ -96,7 +101,7 @@
       .transfer-message{font-size:13px;margin-top:8px;color:#176b35}
       .hidden{display:none!important}
       @media(max-width:760px){.transfer-form{grid-template-columns:1fr}.selection-toolbar{display:none!important}.include-session{display:inline-flex;align-items:center;gap:6px;font-weight:600;white-space:nowrap}.selection-box{grid-template-columns:1fr 1fr}.selection-box .submit-cell{grid-column:1/-1}.reference-layout{grid-template-columns:1fr}}
-      @media(max-width:600px){.transfer-form{grid-template-columns:1fr}body{padding:16px 10px 28px}.fields,.stats{grid-template-columns:1fr}.card{padding:15px}.clock{letter-spacing:-1px}.controls button{flex:1}.tabs .tab{flex:1;padding:10px 7px}.selection-toolbar{display:none!important}.include-session{display:inline-flex;align-items:center;gap:6px;font-weight:600;white-space:nowrap}.selection-box{grid-template-columns:1fr}.selection-box .submit-cell{grid-column:auto}}
+      @media(max-width:600px){.transfer-form{grid-template-columns:1fr}body{padding:16px 10px 28px}.fields,.stats{grid-template-columns:1fr}.card{padding:15px}.clock{letter-spacing:-1px}.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.controls button{width:100%;min-width:0;flex:initial;padding:12px 8px;line-height:1.3}#reset{grid-column:1/-1}.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.tabs .tab{min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 3px;font-size:12px;line-height:1.2}.tab-count{margin-left:0}.selection-toolbar{display:none!important}.include-session{display:inline-flex;align-items:center;gap:6px;font-weight:600;white-space:nowrap}.selection-box{grid-template-columns:1fr}.selection-box .submit-cell{grid-column:auto}}
       .chrono-suspend{font-size:11px;padding:5px 8px;border-radius:6px;white-space:nowrap;min-height:28px}
     .actions-cell{white-space:nowrap}
   </style>
@@ -205,7 +210,9 @@
       </nav>
   
       <section id="chronoPanel" role="tabpanel" aria-labelledby="chronoTab">
-        <div class="timer-switch" aria-label="Selecionar cronómetro"><button type="button" id="timerPrev" aria-label="Cronómetro anterior">‹</button><div class="timer-picks" id="timerPicks"></div><button type="button" id="timerNext" aria-label="Cronómetro seguinte">›</button></div><div class="hint" style="text-align:center;margin:7px 0 12px">Desliza para a esquerda ou direita para mudar de cronómetro. Os outros continuam a contar.</div><div id="swipeArea"><section class="card timer" style="box-shadow:none;background:#fafbfc">
+        <div class="timer-position" role="status" aria-live="polite"><span id="timerPosition">Cronómetro 1 de 3</span><span class="timer-dots" id="timerDots" aria-hidden="true"><span class="timer-dot active"></span><span class="timer-dot"></span><span class="timer-dot"></span></span></div>
+        <div class="hint" id="timerSwipeHint" style="text-align:center;margin:7px 0 12px">Desliza para a esquerda ou direita para mudar de cronómetro. Os outros continuam a contar.</div>
+        <div id="swipeArea" role="group" aria-describedby="timerSwipeHint"><section class="card timer" style="box-shadow:none;background:#fafbfc">
           <div class="status" id="status">Parado</div>
           <div class="clock" id="clock">00:00:00.00</div>
           <div class="controls">
@@ -340,16 +347,11 @@
       if (index < 0 || index > 2 || index === activeTimer) return;
       storeSlot(); restoreSlot(index); render(); save();
     }
-    function renderTimerPicks() {
-      const picks = $('timerPicks'); picks.replaceChildren();
-      timerSlots.forEach((slot,i) => {
-        const isActive = i === activeTimer;
-        const isRunning = isActive ? running : slot.running;
-        const b = button('Cronómetro ' + (i+1) + (isRunning ? ' ●' : ''), 'timer-pick' + (isActive ? ' picked' : ''), 'Abrir cronómetro ' + (i+1), () => switchTimer(i));
-        b.setAttribute('aria-pressed', String(isActive)); picks.appendChild(b);
+    function renderTimerPosition() {
+      $('timerPosition').textContent = `Cronómetro ${activeTimer + 1} de 3`;
+      $('timerDots').querySelectorAll('.timer-dot').forEach((dot,index) => {
+        dot.classList.toggle('active', index === activeTimer);
       });
-      $('timerPrev').disabled = activeTimer === 0;
-      $('timerNext').disabled = activeTimer === 2;
     }
     let records = [], references = [], sessions = [];
     let currentSessionId = null, dialogSessionId = null;
@@ -875,7 +877,7 @@
       $('chronoPanel').hidden = activeTab !== 'chrono';
       $('validPanel').hidden = activeTab !== 'valid';
       $('refsPanel').hidden = activeTab !== 'refs';
-      renderTimerPicks(); renderChronometer(); renderValid(); renderReferences();
+      renderTimerPosition(); renderChronometer(); renderValid(); renderReferences();
     }
     function switchTab(tab) { activeTab = tab; render(); }
     function normalizeReferences(source) {
@@ -984,8 +986,6 @@
       render(); save();
     }
   
-    $('timerPrev').addEventListener('click', () => switchTimer(activeTimer-1));
-    $('timerNext').addEventListener('click', () => switchTimer(activeTimer+1));
     let swipeStart = null;
     $('swipeArea').addEventListener('touchstart', e => { if(e.touches.length===1 && !e.target.closest('input,button,.table-wrap')) swipeStart={x:e.touches[0].clientX,y:e.touches[0].clientY}; }, {passive:true});
     $('swipeArea').addEventListener('touchend', e => { if(!swipeStart)return; const dx=e.changedTouches[0].clientX-swipeStart.x,dy=e.changedTouches[0].clientY-swipeStart.y; if(Math.abs(dx)>65 && Math.abs(dx)>Math.abs(dy)*1.5) switchTimer(activeTimer+(dx<0?1:-1)); swipeStart=null; }, {passive:true});
