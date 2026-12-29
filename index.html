@@ -101,7 +101,7 @@
       .transfer-message{font-size:13px;margin-top:8px;color:#176b35}
       .hidden{display:none!important}
       @media(max-width:760px){.transfer-form{grid-template-columns:1fr}.selection-toolbar{display:none!important}.include-session{display:inline-flex;align-items:center;gap:6px;font-weight:600;white-space:nowrap}.selection-box{grid-template-columns:1fr 1fr}.selection-box .submit-cell{grid-column:1/-1}.reference-layout{grid-template-columns:1fr}}
-      @media(max-width:600px){.transfer-form{grid-template-columns:1fr}body{padding:16px 10px 28px}.fields,.stats{grid-template-columns:1fr}.card{padding:15px}.clock{letter-spacing:-1px}.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.controls button{width:100%;min-width:0;flex:initial;padding:12px 8px;line-height:1.3}#reset{grid-column:1/-1}.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.tabs .tab{min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 3px;font-size:12px;line-height:1.2}.tab-count{margin-left:0}.selection-toolbar{display:none!important}.include-session{display:inline-flex;align-items:center;gap:6px;font-weight:600;white-space:nowrap}.selection-box{grid-template-columns:1fr}.selection-box .submit-cell{grid-column:auto}}
+      @media(max-width:600px){.transfer-form{grid-template-columns:1fr}body{padding:12px 8px 20px}.fields,.stats{grid-template-columns:1fr}.card{padding:12px}.clock{letter-spacing:-1px}.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.controls button{width:100%;min-width:0;flex:initial;padding:12px 8px;line-height:1.3}#reset{grid-column:1/-1}.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.tabs .tab{min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 3px;font-size:12px;line-height:1.2}.tab-count{margin-left:0}.selection-toolbar{display:none!important}.include-session{display:inline-flex;align-items:center;gap:6px;font-weight:600;white-space:nowrap}.selection-box{grid-template-columns:1fr}.selection-box .submit-cell{grid-column:auto}.table-head{margin-bottom:10px}.session-groups{gap:8px}.session-group{padding:10px}.session-group-head{gap:8px;margin-bottom:8px}.session-group-head .measurement-meta{font-size:11px}.session-actions{width:100%;justify-content:space-between}.session-group .validated-table,.measurement-table{display:block;width:100%;min-width:0}.validated-table thead,.measurement-table thead{display:none}.validated-table tbody,.measurement-table tbody{display:grid;gap:8px}.validated-table tr,.measurement-table tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;padding:9px;border:1px solid #292f3a;border-radius:9px;background:#0c1016}.validated-table td,.measurement-table td{display:flex;min-width:0;flex-direction:column;align-items:flex-start;gap:3px;padding:0;border:0;white-space:normal}.validated-table td::before,.measurement-table td::before{content:attr(data-label);color:#a4adbc;font-size:10px;font-weight:600}.validated-table td[data-label="Observação"],.validated-table td[data-label="Estado / opções"],.measurement-table td[data-label="Observação"]{grid-column:1/-1}.validated-table td[data-label="Estado / opções"] button{width:100%}.measurement-table input{min-width:0;padding:8px;font-size:13px}.reference-layout{gap:8px}.reference-layout>aside,.reference-layout #referenceDetail{min-width:0}.reference-layout aside h3{display:none}.reference-list{display:flex;min-width:0;max-width:100%;gap:6px;overflow-x:auto;padding:2px 0 6px}.reference-item{flex:0 0 auto;width:auto;min-width:84px;max-width:calc(100vw - 48px);overflow:hidden;padding:8px 10px;white-space:nowrap}.reference-name{max-width:100%;overflow:hidden;text-overflow:ellipsis}.reference-meta{font-size:10px}.reference-layout #referenceDetail{padding:10px}.measurement-card{min-width:0;padding:10px;margin-top:8px}.measurement-head{min-width:0;gap:8px;margin-bottom:8px}.measurement-head>div:first-child{min-width:0;overflow-wrap:anywhere}.measurement-head .row-actions{width:100%;gap:5px}.measurement-head .row-actions button{padding:7px;font-size:11px}.measurement-meta{font-size:11px}.reference-create{grid-template-columns:minmax(0,1fr) auto;gap:6px}.reference-create button{padding:9px;font-size:12px}.transfer-actions{align-items:stretch}.transfer-actions button{width:100%}.chrono-dialog{padding:14px}}
       .chrono-suspend{font-size:11px;padding:5px 8px;border-radius:6px;white-space:nowrap;min-height:28px}
     .actions-cell{white-space:nowrap}
   </style>
@@ -211,8 +211,7 @@
   
       <section id="chronoPanel" role="tabpanel" aria-labelledby="chronoTab">
         <div class="timer-position" role="status" aria-live="polite"><span id="timerPosition">Cronómetro 1 de 3</span><span class="timer-dots" id="timerDots" aria-hidden="true"><span class="timer-dot active"></span><span class="timer-dot"></span><span class="timer-dot"></span></span></div>
-        <div class="hint" id="timerSwipeHint" style="text-align:center;margin:7px 0 12px">Desliza para a esquerda ou direita para mudar de cronómetro. Os outros continuam a contar.</div>
-        <div id="swipeArea" role="group" aria-describedby="timerSwipeHint"><section class="card timer" style="box-shadow:none;background:#fafbfc">
+        <div id="swipeArea" role="group"><section class="card timer" style="box-shadow:none;background:#fafbfc">
           <div class="status" id="status">Parado</div>
           <div class="clock" id="clock">00:00:00.00</div>
           <div class="controls">
@@ -249,7 +248,7 @@
         </div>
         <div id="validGroups" class="session-groups"></div>
         <div class="subtle" style="margin-top:16px">
-          <h3>Adicionar sessão a uma referência</h3>
+          <h3>Enviar para referência</h3>
           <div class="transfer-form">
             <div class="field">
               <label for="referenceForTransfer">Referência macho/peça</label>
@@ -607,7 +606,7 @@
         include.append(check, document.createTextNode(' Incluir')); actions.appendChild(include);
         header.append(titleArea, actions); group.appendChild(header);
         const wrap = document.createElement('div'); wrap.className = 'table-wrap';
-        const table = document.createElement('table'); table.style.minWidth = '650px';
+        const table = document.createElement('table'); table.className = 'validated-table';
         const thead = document.createElement('thead'); const hr = document.createElement('tr');
         ['N.º','Intervalo','Observação','Estado / opções'].forEach(label => { const th = document.createElement('th'); th.textContent = label; hr.appendChild(th); });
         thead.appendChild(hr); table.appendChild(thead);
@@ -615,9 +614,11 @@
         groupRecords.forEach(record => {
           const tr = document.createElement('tr');
           if (record.suspended) tr.style.opacity = '.48';
-          cell(tr, record.number); cell(tr, format(record.split), 'num');
-          const note = document.createElement('td'); note.textContent = record.note || '—'; tr.appendChild(note);
+          const numberCell = cell(tr, record.number); numberCell.dataset.label = 'N.º';
+          const splitCell = cell(tr, format(record.split), 'num'); splitCell.dataset.label = 'Intervalo';
+          const note = document.createElement('td'); note.dataset.label = 'Observação'; note.textContent = record.note || '—'; tr.appendChild(note);
           const opts = document.createElement('td');
+          opts.dataset.label = 'Estado / opções';
           if (record.suspended) {
             opts.appendChild(button('Não suspender', 'neutral small-btn', 'Reativar este tempo', () => {
               const r = getRecord(record.id); if (!r) return;
@@ -780,9 +781,7 @@
       const title = document.createElement('div'); title.className = 'table-head';
       const headingWrap = document.createElement('div');
       const heading = document.createElement('h2'); heading.textContent = `Referência ${ref.name}`;
-      const helper = document.createElement('div'); helper.className = 'hint'; helper.textContent = `${(ref.measurements || []).length} medição(ões) registada(s)`;
-      headingWrap.append(heading, helper); title.appendChild(headingWrap); detail.appendChild(title);
-      const editHint = document.createElement('p'); editHint.className = 'hint'; editHint.textContent = 'As alterações nesta referência não modificam o histórico original do cronómetro. Tempos: HH:MM:SS.cc ou segundos (ex.: 12,50). Confirma com Enter ou ao sair do campo.'; detail.appendChild(editHint);
+      headingWrap.append(heading); title.appendChild(headingWrap); detail.appendChild(title);
       const measurements = (ref.measurements || []).slice().sort((a,b) => a.order - b.order);
       if (!measurements.length) {
         const empty = document.createElement('div'); empty.className = 'empty'; empty.textContent = 'Sem medições nesta referência.'; detail.appendChild(empty);
@@ -803,7 +802,7 @@
           const measurementRecords = (measurement.recordIds || []).map(id => getRecord(id)).filter(Boolean);
           exportMeasurementCsv(ref, measurement, measurementRecords);
         }));
-        if (measurement.sourceSessionId) headActions.appendChild(button('Histórico do cronómetro', 'neutral small-btn', 'Consultar todos os registos da sessão original', () => openSessionDialog(measurement.sourceSessionId)));
+        if (measurement.sourceSessionId) headActions.appendChild(button('Histórico', 'neutral small-btn', 'Consultar todos os registos da sessão original', () => openSessionDialog(measurement.sourceSessionId)));
         head.appendChild(headActions); card.appendChild(head);
         const measurementRecords = (measurement.recordIds || []).map(id => getRecord(id)).filter(Boolean);
         if (!measurementRecords.length) {
@@ -817,8 +816,9 @@
           const tbody = document.createElement('tbody');
           measurementRecords.forEach((record,index) => {
             const tr = document.createElement('tr');
-            cell(tr, index + 1);
+            const numberCell = cell(tr, index + 1); numberCell.dataset.label = 'N.º';
             const timeCell = document.createElement('td');
+            timeCell.dataset.label = 'Intervalo';
             const timeInput = document.createElement('input');
             timeInput.type = 'text'; timeInput.className = 'editable-time';
             timeInput.value = format(referenceValue(measurement, record, 'split'));
@@ -843,6 +843,7 @@
             });
             timeCell.appendChild(timeInput); tr.appendChild(timeCell);
             const noteCell = document.createElement('td');
+            noteCell.dataset.label = 'Observação';
             const noteInput = document.createElement('input');
             noteInput.type = 'text'; noteInput.className = 'note-input';
             noteInput.value = referenceValue(measurement, record, 'note') || ''; noteInput.placeholder = 'Escrever observação';
