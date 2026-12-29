@@ -1,0 +1,1054 @@
+  \<!doctype html>
+  <html lang="pt-PT">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#08090c">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon-192.png" sizes="192x192">
+    <title>Cronómetro de medições — versão 21 · 3 cronómetros</title>
+    <style>
+      :root{font-family:Arial,Helvetica,sans-serif;color:#172033;background:#f3f5f8;font-synthesis:none}
+      *{box-sizing:border-box}
+      body{margin:0;padding:20px 14px 30px}
+      .app{max-width:1080px;margin:0 auto;display:grid;gap:12px}
+      header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+      h1{font-size:clamp(22px,4vw,30px);margin:0}
+      h2{font-size:18px;margin:0}
+      h3{font-size:16px;margin:0}
+      .sub{color:#657084;font-size:14px;margin-top:5px}
+      .meta-line{display:inline-block;color:#667085;font-size:12px;line-height:1.4}
+      .card{background:#fff;border:1px solid #e5e9f0;border-radius:13px;padding:16px;box-shadow:none}
+      .timer{text-align:center}
+      .status{font-size:13px;color:#667085;margin-bottom:8px}
+      .clock{font-size:clamp(42px,10vw,76px);font-weight:700;letter-spacing:-2px;font-variant-numeric:tabular-nums;margin:8px 0 18px}
+      .controls{display:flex;justify-content:center;flex-wrap:wrap;gap:10px}
+      button{border:0;border-radius:10px;padding:11px 15px;font-weight:700;font-size:14px;cursor:pointer;background:#e9edf4;color:#172033}
+      button:disabled{opacity:.45;cursor:not-allowed}
+      button:focus-visible,input:focus-visible{outline:3px solid #91adff;outline-offset:2px}
+      .primary{background:#2457d6;color:#fff}.danger{background:#fff0f0;color:#a32121}
+      .success{background:#e8f7ed;color:#176b35}.neutral{background:#eef1f6;color:#344054}
+      .fields{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+      label{display:block;font-size:13px;font-weight:700;color:#465166;margin-bottom:7px}
+      input{width:100%;padding:11px 12px;border:1px solid #d5dce7;border-radius:9px;font-size:14px;background:#fff;color:#172033;min-width:0}
+      .stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+      .stat-label{font-size:13px;color:#667085}.stat-value{font-size:25px;font-weight:700;margin-top:6px;font-variant-numeric:tabular-nums}
+      .table-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+      .table-wrap{overflow-x:auto}
+      table{width:100%;border-collapse:collapse;font-size:14px;min-width:620px}
+      th,td{text-align:left;padding:10px 9px;border-bottom:1px solid #e8ecf2;vertical-align:middle}
+      th{font-size:12px;color:#667085;white-space:nowrap}
+      td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+      .empty{text-align:center;color:#667085;padding:25px 8px}
+      .suspend{padding:8px 10px;background:#fff3dc;color:#8a5700}
+      .resume{padding:8px 10px;background:#e8f7ed;color:#176b35}
+      .undo{padding:8px 10px;background:#eef1f6;color:#344054;white-space:nowrap}
+      .suspended-row td:not(.actions-cell){opacity:.42;background:#f7f8fa}
+      .suspended-row .actions-cell{background:#fff}
+      .note-input{min-width:190px;padding:8px 9px;font-size:13px}
+      .row-actions{display:flex;gap:7px;flex-wrap:wrap}
+      .hint{font-size:12px;line-height:1.5;color:#667085}
+      .tabs{display:flex;gap:8px;border-bottom:1px solid #e5e9f0;margin-bottom:16px;padding-bottom:10px;flex-wrap:wrap}
+      .tab{background:transparent;color:#667085;border:1px solid transparent;padding:10px 13px}
+      .tab[aria-selected="true"]{background:#edf2ff;border-color:#cdd9ff;color:#214dbb}
+      .tab-count{display:inline-block;margin-left:5px;padding:2px 7px;border-radius:20px;background:#e9edf4;font-size:12px}
+      .sort-button{border:0;background:transparent;color:#465166;padding:3px 2px;font:inherit}
+      .sort-button:hover{color:#2457d6}
+      .note{margin:0 0 12px}
+      .pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#eef1f6;color:#475467;font-size:11px;font-weight:700;white-space:nowrap}
+      .pill.ok{background:#e8f7ed;color:#176b35}
+      .pill.warn{background:#fff3dc;color:#8a5700}
+      .selection-toolbar{display:none!important}.include-session{display:inline-flex;align-items:center;gap:6px;font-weight:600;white-space:nowrap}.selection-box{display:grid;grid-template-columns:1.1fr 1fr 1fr auto;gap:10px;align-items:end}
+      .selection-box .field{min-width:0}
+      .selection-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:12px 0}
+      .selection-actions{display:flex;gap:8px;flex-wrap:wrap}
+      .inline-check{width:18px;height:18px;accent-color:#2457d6;cursor:pointer}
+      .message{margin-top:10px;min-height:18px;color:#176b35;font-size:13px}
+      .reference-layout{display:grid;grid-template-columns:250px minmax(0,1fr);gap:16px;align-items:start}
+      .reference-list{display:grid;gap:8px}
+      .reference-item{width:100%;text-align:left;background:#f7f8fb;border:1px solid #e5e9f0;padding:12px;border-radius:11px}
+      .reference-item[aria-pressed="true"]{border-color:#9bb4ff;background:#edf2ff;color:#214dbb}
+      .reference-name{font-weight:700;font-size:15px;display:block}
+      .reference-meta{font-size:12px;color:#667085;display:block;margin-top:4px;font-weight:400}
+      .measurement-card{border:1px solid #e5e9f0;border-radius:13px;padding:14px;margin-top:12px}
+      .measurement-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+      .measurement-meta{font-size:12px;color:#667085;margin-top:5px;line-height:1.5}
+      .measurement-table{min-width:430px}
+      .reference-create{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:12px}
+      .subtle{background:#fafbfc;border:1px solid #e9edf3;border-radius:11px;padding:12px}
+      .small-btn{padding:8px 10px;font-size:12px}
+      .session-groups{display:grid;gap:14px}
+      .session-group{border:1px solid #dfe5ee;border-radius:14px;padding:14px;background:#fff}
+      .session-group-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+      .session-group-head h3{margin:0 0 4px}
+      .session-actions{align-items:center}
+      .chrono-dialog{border:0;border-radius:16px;padding:20px;max-width:940px;width:calc(100% - 24px);max-height:88vh;overflow:auto;box-shadow:0 18px 70px #17203344;color:#172033}
+      .chrono-dialog::backdrop{background:#10182888}
+      .dialog-header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px}
+      .dialog-header h2{margin-bottom:5px}
+      .dialog-stats{background:#f4f6fa;border:1px solid #e5e9f0;padding:10px 12px;border-radius:10px;margin-bottom:12px;font-size:13px;color:#475467}
+      .dialog-footer{display:flex;justify-content:flex-end;margin-top:14px}
+      .transfer-form{display:grid;grid-template-columns:minmax(220px,1fr) auto;gap:12px;align-items:end}.transfer-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:0}
+      .transfer-message{font-size:13px;margin-top:8px;color:#176b35}
+      .hidden{display:none!important}
+      @media(max-width:760px){.transfer-form{grid-template-columns:1fr}.selection-toolbar{display:none!important}.include-session{display:inline-flex;align-items:center;gap:6px;font-weight:600;white-space:nowrap}.selection-box{grid-template-columns:1fr 1fr}.selection-box .submit-cell{grid-column:1/-1}.reference-layout{grid-template-columns:1fr}}
+      @media(max-width:600px){.transfer-form{grid-template-columns:1fr}body{padding:16px 10px 28px}.fields,.stats{grid-template-columns:1fr}.card{padding:15px}.clock{letter-spacing:-1px}.controls button{flex:1}.tabs .tab{flex:1;padding:10px 7px}.selection-toolbar{display:none!important}.include-session{display:inline-flex;align-items:center;gap:6px;font-weight:600;white-space:nowrap}.selection-box{grid-template-columns:1fr}.selection-box .submit-cell{grid-column:auto}}
+      .chrono-suspend{font-size:11px;padding:5px 8px;border-radius:6px;white-space:nowrap;min-height:28px}
+    .actions-cell{white-space:nowrap}
+  </style>
+  
+    <style id="black-mode">
+      :root {
+        color-scheme: dark;
+        font-family: Arial, Helvetica, sans-serif;
+        color: #eef1f6 !important;
+        background: #08090c !important;
+        font-synthesis: none;
+      }
+      html, body { background: #08090c !important; color: #eef1f6 !important; }
+      body { color: #eef1f6 !important; }
+      h1, h2, h3, p, span, div, label, td { color: inherit; }
+      .app, header { color: #eef1f6; }
+      .card, section.card, .session-group, .measurement-card {
+        background: #111419 !important;
+        color: #eef1f6 !important;
+        border-color: #292f3a !important;
+        box-shadow: none !important;
+      }
+      .timer, section.card.timer { background: #0c0f14 !important; }
+      .subtle, .dialog-stats {
+        background: #171c24 !important;
+        color: #e6eaf0 !important;
+        border-color: #2b323e !important;
+      }
+      .sub, .meta-line, .status, .stat-label, .empty, .hint,
+      .reference-meta, .measurement-meta, .transfer-message,
+      .dialog-stats, .pill { color: #a4adbc !important; }
+      .clock, .stat-value, h1, h2, h3, .reference-name { color: #f5f7fa !important; }
+      button {
+        background: #252b36;
+        color: #edf1f7;
+        border: 1px solid #343c49;
+      }
+      button:hover:not(:disabled) { filter: brightness(1.13); }
+      button:disabled { opacity: .38; }
+      .primary { background: #2457d6 !important; color: #fff !important; border-color: #3569e7 !important; }
+      .danger { background: #3a2024 !important; color: #ffb8bd !important; border-color: #613036 !important; }
+      .success { background: #183527 !important; color: #a8edbd !important; border-color: #28553b !important; }
+      .neutral, .undo { background: #252b36 !important; color: #dce2eb !important; border-color: #384150 !important; }
+      .suspend { background: #3b2d17 !important; color: #ffd58a !important; border-color: #665027 !important; }
+      .resume { background: #183527 !important; color: #a8edbd !important; border-color: #28553b !important; }
+      input, select, textarea {
+        color: #f1f4f8 !important;
+        background: #0c1016 !important;
+        border: 1px solid #343c49 !important;
+        caret-color: #8eafff;
+      }
+      input::placeholder, textarea::placeholder { color: #788394 !important; opacity: 1; }
+      label { color: #cbd2dd !important; }
+      input:focus, select:focus, textarea:focus { border-color: #668df2 !important; }
+      th, td { border-bottom-color: #2a303a !important; }
+      th { color: #aab3c1 !important; }
+      .tabs { border-bottom-color: #292f3a !important; }
+      .tab { color: #aab3c1 !important; background: transparent !important; border-color: transparent !important; }
+      .tab[aria-selected="true"] {
+        background: #1b2b4d !important;
+        border-color: #304c83 !important;
+        color: #c3d5ff !important;
+      }
+      .tab-count, .pill { background: #252b36 !important; color: #c7cfda !important; }
+      .pill.ok { background: #183527 !important; color: #a8edbd !important; }
+      .pill.warn { background: #3b2d17 !important; color: #ffd58a !important; }
+      .sort-button { color: #c2cad6 !important; }
+      .sort-button:hover { color: #8eafff !important; }
+      .reference-item {
+        background: #171c24 !important;
+        color: #e7ebf1 !important;
+        border-color: #2b323e !important;
+      }
+      .reference-item[aria-pressed="true"] {
+        background: #1b2b4d !important;
+        border-color: #4567aa !important;
+        color: #d6e2ff !important;
+      }
+      .suspended-row td:not(.actions-cell) { background: #171a20 !important; opacity: .48; }
+      .suspended-row .actions-cell { background: #111419 !important; }
+      .chrono-dialog {
+        background: #111419 !important;
+        color: #eef1f6 !important;
+        border: 1px solid #343c49 !important;
+      }
+      .chrono-dialog::backdrop { background: #000000c9 !important; }
+      .transfer-message { color: #a8edbd !important; }
+      button:focus-visible, input:focus-visible { outline-color: #779bff !important; }
+      ::selection { background: #3459a3; color: #fff; }
+    </style>
+  
+  </head>
+  <body>
+  <main class="app">
+    <header>
+      <div>
+        <h1>Cronómetro de medições</h1>
+      </div>
+    </header>
+  
+    <section class="card">
+      <nav class="tabs" role="tablist" aria-label="Páginas da aplicação">
+        <button type="button" class="tab" id="chronoTab" role="tab" aria-selected="true" aria-controls="chronoPanel">Cronómetro <span class="tab-count" id="chronoCount">0</span></button>
+        <button type="button" class="tab" id="validTab" role="tab" aria-selected="false" aria-controls="validPanel">Validados <span class="tab-count" id="validCount">0</span></button>
+        <button type="button" class="tab" id="refsTab" role="tab" aria-selected="false" aria-controls="refsPanel">Referências <span class="tab-count" id="refsCount">0</span></button>
+      </nav>
+  
+      <section id="chronoPanel" role="tabpanel" aria-labelledby="chronoTab">
+        <div class="timer-switch" aria-label="Selecionar cronómetro"><button type="button" id="timerPrev" aria-label="Cronómetro anterior">‹</button><div class="timer-picks" id="timerPicks"></div><button type="button" id="timerNext" aria-label="Cronómetro seguinte">›</button></div><div class="hint" style="text-align:center;margin:7px 0 12px">Desliza para a esquerda ou direita para mudar de cronómetro. Os outros continuam a contar.</div><div id="swipeArea"><section class="card timer" style="box-shadow:none;background:#fafbfc">
+          <div class="status" id="status">Parado</div>
+          <div class="clock" id="clock">00:00:00.00</div>
+          <div class="controls">
+            <button type="button" class="primary" id="start">▶ Iniciar</button>
+            <button type="button" id="lap" disabled>＋ Registar tempo</button>
+            <button type="button" class="danger" id="reset">↻ Reiniciar para nova medição</button>
+          </div>
+        </section>
+  
+        <section class="stats" style="margin-top:14px">
+          <div class="subtle"><div class="stat-label">Total de tempos registados</div><div class="stat-value" id="count">0</div></div>
+          <div class="subtle"><div class="stat-label">Último intervalo</div><div class="stat-value" id="last">—</div></div>
+        </section>
+  
+        <div class="table-head" style="margin-top:20px">
+          <div><h2>Tempos desta sessão</h2><span class="meta-line" id="chronoSummary">Sessão atual</span></div>
+          <div class="row-actions">
+            <button type="button" class="neutral" id="exportChrono">↓ Exportar cronómetro</button>
+          </div>
+        </div>
+        <div id="chronoEmpty" class="empty">Sem tempos registados.</div>
+        <div class="table-wrap" id="chronoTableWrap" hidden>
+          <table>
+            <thead><tr><th>N.º</th><th>Intervalo</th><th>Tempo total</th><th>Observação</th><th aria-label="Suspender ou reativar"></th></tr></thead>
+            <tbody id="chronoRows"></tbody>
+          </table>
+        </div>
+      </section>
+  
+      <section id="validPanel" role="tabpanel" aria-labelledby="validTab" hidden>
+        <div class="table-head">
+          <div><h2>Tempos validados</h2></div>
+          <button type="button" class="neutral" id="exportValid">↓ Exportar validados</button>
+        </div>
+        <div id="validGroups" class="session-groups"></div>
+        <div class="subtle" style="margin-top:16px">
+          <h3>Adicionar sessão a uma referência</h3>
+          <div class="transfer-form">
+            <div class="field">
+              <label for="referenceForTransfer">Referência macho/peça</label>
+              <input id="referenceForTransfer" type="text" placeholder="Ex.: 3414" autocomplete="off">
+            </div>
+            <div class="transfer-actions">
+              <span class="meta-line" id="selectionCount">Nenhuma sessão incluída</span>
+              <button type="button" class="primary" id="sendToReferences" disabled>Enviar sessão para a referência</button>
+            </div>
+          </div>
+          <div class="transfer-message" id="transferMessage" aria-live="polite"></div>
+        </div>
+      </section>
+  
+      <section id="refsPanel" role="tabpanel" aria-labelledby="refsTab" hidden>
+        <div class="table-head">
+          <div><h2>Referências</h2></div>
+        </div>
+        <div class="subtle" style="margin-bottom:16px">
+          <label for="newReferenceInput">Criar referência</label>
+          <div class="reference-create">
+            <input id="newReferenceInput" placeholder="Ex.: 3414">
+            <button type="button" class="primary" id="createReference">＋ Criar referência</button>
+          </div>
+        </div>
+        <div class="reference-layout">
+          <aside>
+            <h3 style="margin-bottom:10px">Lista</h3>
+            <div id="referenceList" class="reference-list"></div>
+            <div id="referenceListEmpty" class="empty">Sem referências.</div>
+          </aside>
+          <section class="subtle" id="referenceDetail">
+            <div class="empty">Seleciona uma referência.</div>
+          </section>
+        </div>
+      </section>
+  
+      <dialog id="chronoDialog" class="chrono-dialog" aria-labelledby="dialogTitle">
+        <div class="dialog-header">
+          <div>
+            <h2 id="dialogTitle">Dados do cronómetro</h2>
+            <div class="measurement-meta" id="dialogSubtitle"></div>
+          </div>
+          <button type="button" class="neutral small-btn" id="closeSessionDialog">Fechar</button>
+        </div>
+        <div class="dialog-stats" id="dialogStats"></div>
+        <div id="dialogBody"></div>
+        <div class="dialog-footer">
+          <button type="button" class="neutral" id="exportSessionDialog">↓ Exportar estes dados</button>
+        </div>
+      </dialog>
+  
+    </section>
+  </main>
+  <script type="module">
+    // Firebase opcional: a aplicação funciona localmente mesmo sem ligação ou configuração.
+  
+    // 2. Configurações do seu projeto "Cronometro" (substitua pelas suas chaves reais do Console do Firebase)
+    const firebaseConfig = {
+      apiKey: "SUA_API_KEY", 
+      authDomain: "cronometro-2f016.firebaseapp.com",
+      projectId: "cronometro-2f016",
+      storageBucket: "cronometro-2f016.appspot.com",
+      messagingSenderId: "680065679399",
+      appId: "SUA_APP_ID"
+    };
+  
+    async function enviarParaFirestore(record) {
+      if (!firebaseConfig.apiKey || firebaseConfig.apiKey.startsWith('SUA_') || !firebaseConfig.appId || firebaseConfig.appId.startsWith('SUA_')) return;
+      try {
+        const [{initializeApp}, {getFirestore,addDoc,collection}] = await Promise.all([
+          import('https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js'),
+          import('https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js')
+        ]);
+        const db = getFirestore(initializeApp(firebaseConfig));
+        await addDoc(collection(db, 'registros_excel'), {numero:record.number, intervalo:format(record.split), total:format(record.total), observacao:record.note||'', data:new Date().toISOString()});
+      } catch(e) { console.warn('Sincronização Firebase indisponível:', e); }
+    }
+    // --- O RESTANTE DO SEU CÓDIGO ORIGINAL (Adaptado para Module) ---
+    const $ = id => document.getElementById(id);
+    const STORAGE_KEY = 'cronometro-medicoes-v1';
+    let running = false, startedAt = 0, elapsed = 0, lastSplit = 0, timer = null;
+    let activeTimer = 0;
+    let timerSlots = Array.from({length:3}, () => ({running:false, startedAt:0, elapsed:0, lastSplit:0, currentSessionId:null, nextNumber:1}));
+    function storeSlot() {
+      timerSlots[activeTimer] = {running, startedAt, elapsed, lastSplit, currentSessionId, nextNumber};
+    }
+    function restoreSlot(index) {
+      activeTimer = index;
+      const slot = timerSlots[index];
+      running = slot.running; startedAt = slot.startedAt; elapsed = slot.elapsed;
+      lastSplit = slot.lastSplit; currentSessionId = slot.currentSessionId; nextNumber = slot.nextNumber;
+    }
+    function switchTimer(index) {
+      if (index < 0 || index > 2 || index === activeTimer) return;
+      storeSlot(); restoreSlot(index); render(); save();
+    }
+    function renderTimerPicks() {
+      const picks = $('timerPicks'); picks.replaceChildren();
+      timerSlots.forEach((slot,i) => {
+        const isActive = i === activeTimer;
+        const isRunning = isActive ? running : slot.running;
+        const b = button('Cronómetro ' + (i+1) + (isRunning ? ' ●' : ''), 'timer-pick' + (isActive ? ' picked' : ''), 'Abrir cronómetro ' + (i+1), () => switchTimer(i));
+        b.setAttribute('aria-pressed', String(isActive)); picks.appendChild(b);
+      });
+      $('timerPrev').disabled = activeTimer === 0;
+      $('timerNext').disabled = activeTimer === 2;
+    }
+    let records = [], references = [], sessions = [];
+    let currentSessionId = null, dialogSessionId = null;
+    let nextNumber = 1, nextValidationOrder = 1, nextSessionNumber = 1;
+    let activeTab = 'chrono', selectedReferenceId = null;
+    let validSort = { key: 'validationOrder', direction: 'asc' };
+    const selectedIds = new Set();
+  
+    function format(ms) {
+      ms = Math.max(0, Math.floor(Number(ms) || 0));
+      const cs = Math.floor(ms / 10) % 100;
+      const sec = Math.floor(ms / 1000) % 60;
+      const min = Math.floor(ms / 60000) % 60;
+      const hours = Math.floor(ms / 3600000);
+      return (hours > 0 ? String(hours).padStart(2, '0') + ':' : '') + [min, sec].map(n => String(n).padStart(2, '0')).join(':') + '.' + String(cs).padStart(2, '0');
+    }
+    function parseTime(text) {
+      const value = String(text).trim().replace(',', '.');
+      if (!value) return null;
+      if (/^\d+(?:\.\d{1,2})?$/.test(value)) return Math.round(Number(value) * 1000);
+      const parts = value.split(':');
+      if (parts.length !== 2 && parts.length !== 3) return null;
+      if (!parts.every((part, i) => i === parts.length - 1 ? /^\d{1,2}(?:\.\d{1,2})?$/.test(part) : /^\d+$/.test(part))) return null;
+      const hours = parts.length === 3 ? Number(parts[0]) : 0;
+      const minutes = Number(parts[parts.length - 2]), seconds = Number(parts[parts.length - 1]);
+      if (minutes > 59 || seconds >= 60) return null;
+      const ms = Math.round(((hours * 60 + minutes) * 60 + seconds) * 1000);
+      return Number.isSafeInteger(ms) && ms >= 0 ? ms : null;
+    }
+    function referenceValue(measurement, record, field) {
+      const override = (measurement.edits || {})[String(record.id)] || {};
+      return Object.prototype.hasOwnProperty.call(override, field) ? override[field] : record[field];
+    }
+    function updateReferenceValue(measurement, record, field, value) {
+      if (!measurement.edits) measurement.edits = {};
+      if (!measurement.edits[String(record.id)]) measurement.edits[String(record.id)] = {};
+      measurement.edits[String(record.id)][field] = value;
+      save();
+      if (field === 'split') renderReferences();
+    }
+    function now() { return running ? elapsed + (Date.now() - startedAt) : elapsed; }
+    function ordinal(n) { return `${n}.ª medição`; }
+    function makeId(prefix) { return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`; }
+    function createSession() {
+      const number = nextSessionNumber++;
+      const session = {
+        id: makeId('session'), number,
+        label: `Sessão ${number} do cronómetro`,
+        startedAt: new Date().toISOString(), endedAt: null,
+        archived: false, finalElapsed: 0, finalLastSplit: 0
+      };
+      sessions.push(session);
+      currentSessionId = session.id;
+      elapsed = 0; lastSplit = 0; nextNumber = 1;
+      return session;
+    }
+    function currentSession() { return sessions.find(s => String(s.id) === String(currentSessionId)) || null; }
+    function sessionForRecord(record) { return sessions.find(s => String(s.id) === String(record.sessionId)) || null; }
+    function sessionRecords(sessionId) {
+      return records.filter(r => String(r.sessionId) === String(sessionId)).sort((a,b) => a.number - b.number);
+    }
+    function sessionName(session) { return session.label || `Sessão ${session.number} do cronómetro`; }
+    function save() {
+      storeSlot();
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          elapsed, lastSplit, records, nextNumber, nextValidationOrder,
+          references, sessions, currentSessionId, nextSessionNumber, timerSlots, activeTimer
+        }));
+      } catch (e) { console.warn('Não foi possível guardar os dados localmente.', e); }
+    }
+    function cell(row, value, className) {
+      const td = document.createElement('td');
+      td.textContent = value == null ? '' : String(value);
+      if (className) td.className = className;
+      row.appendChild(td);
+      return td;
+    }
+    function button(text, className, title, action) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.textContent = text; b.className = className || '';
+      if (title) b.title = title;
+      b.addEventListener('click', action);
+      return b;
+    }
+    function getRecord(id) { return records.find(r => String(r.id) === String(id)); }
+    function findMeasurementForRecord(id) {
+      for (const ref of references) {
+        for (const measurement of ref.measurements || []) {
+          if ((measurement.recordIds || []).some(recordId => String(recordId) === String(id))) return { ref, measurement };
+        }
+      }
+      return null;
+    }
+    function isAssigned(id) {
+      return Boolean(findMeasurementForRecord(id));
+    }
+    function validatedRecords() {
+      return records.filter(r => r.validated).sort((a,b) => (a.validationOrder || 0) - (b.validationOrder || 0) || a.number - b.number);
+    }
+    function validatedNumber(record) { return validatedRecords().findIndex(r => String(r.id) === String(record.id)) + 1; }
+    function selectedSessionId() {
+      const first = Array.from(selectedIds)[0];
+      const record = first ? getRecord(first) : null;
+      return record ? String(record.sessionId) : null;
+    }
+    function downloadCsv(rows, filename) {
+      const quote = value => '"' + String(value ?? '').replace(/"/g, '""') + '"';
+      const csv = '\uFEFF' + rows.map(row => row.map(quote).join(';')).join('\r\n');
+      const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+    }
+    function stateLabel(record) {
+      if (record.validated) {
+        const association = findMeasurementForRecord(record.id);
+        if (association) return `Associado a ${association.ref.name} · ${association.measurement.label}`;
+        return 'Validado · Por associar';
+      }
+      return record.suspended ? 'Suspenso' : 'Por validar';
+    }
+    function exportSessionCsv(sessionId) {
+      const session = sessions.find(s => String(s.id) === String(sessionId));
+      if (!session) return;
+      const sessionRows = sessionRecords(sessionId);
+      const rows = [
+        ['Sessão', sessionName(session)],
+        ['Início', session.startedAt ? new Date(session.startedAt).toLocaleString('pt-PT') : 'Não disponível'],
+        ['Fim', session.endedAt ? new Date(session.endedAt).toLocaleString('pt-PT') : 'Em curso'],
+        ['Tempo decorrido', format(session.archived ? session.finalElapsed : (String(session.id) === String(currentSessionId) ? now() : session.finalElapsed))],
+        [],
+        ['N.º','Intervalo','Tempo total','Observação','Estado'],
+        ...sessionRows.map(record => [record.number, format(record.split), format(record.total), record.note || '', stateLabel(record)])
+      ];
+      const safeName = sessionName(session).replace(/[^a-z0-9_-]+/gi, '_');
+      downloadCsv(rows, `cronometro_${safeName}.csv`);
+    }
+    function exportChronometerCsv() { exportSessionCsv(currentSessionId); }
+    function exportValidatedCsv() {
+      const rows = [
+        ['N.º','Sessão do cronómetro','Intervalo','Observação','Referência','Medição'],
+        ...validatedRecords().map(record => {
+          const association = findMeasurementForRecord(record.id);
+          const session = sessionForRecord(record);
+          return [validatedNumber(record), session ? sessionName(session) : '', format(record.split), record.note || '', association ? association.ref.name : '', association ? association.measurement.label : ''];
+        })
+      ];
+      downloadCsv(rows, 'tempos_validados.csv');
+    }
+    function exportMeasurementCsv(ref, measurement, measurementRecords) {
+      const session = measurement.sourceSessionId ? sessions.find(s => String(s.id) === String(measurement.sourceSessionId)) : null;
+      const rows = [
+        ['Referência', ref.name], ['Medição', measurement.label],
+        ['Sessão do cronómetro', session ? sessionName(session) : ''],
+        ['Data e hora', measurement.createdAt ? new Date(measurement.createdAt).toLocaleString('pt-PT') : ''],
+        [],
+        ['N.º','Intervalo','Observação'],
+        ...measurementRecords.map((record,index) => [index+1, format(referenceValue(measurement, record, 'split')), referenceValue(measurement, record, 'note') || ''])
+      ];
+      const safeRef = ref.name.replace(/[^a-z0-9_-]+/gi, '_');
+      downloadCsv(rows, `ref_${safeRef}_medicao_${measurement.order}.csv`);
+    }
+    function renderChronometer() {
+      const session = currentSession();
+      const all = session ? sessionRecords(session.id) : [];
+      const eligible = all.filter(r => !r.validated && !r.suspended).length;
+      const suspended = all.filter(r => !r.validated && r.suspended).length;
+      const validCount = all.filter(r => r.validated).length;
+      $('chronoCount').textContent = all.length;
+      $('chronoSummary').textContent = `${session ? sessionName(session) : 'Nova sessão'} · ${validCount} validado(s) · ${eligible} por validar · ${suspended} suspenso(s)`;
+      $('chronoEmpty').hidden = all.length > 0;
+      $('chronoTableWrap').hidden = all.length === 0;
+      $('chronoRows').replaceChildren();
+  
+      all.forEach(record => {
+        const tr = document.createElement('tr');
+        if (record.suspended) tr.classList.add('suspended-row');
+        cell(tr, record.number);
+        cell(tr, format(record.split), 'num');
+        cell(tr, format(record.total), 'num');
+        const noteCell = document.createElement('td');
+        const noteInput = document.createElement('input');
+        noteInput.type = 'text'; noteInput.className = 'note-input';
+        noteInput.value = record.note || ''; noteInput.placeholder = 'Escrever observação';
+        noteInput.setAttribute('aria-label', `Observação do tempo ${record.number}`);
+        noteInput.addEventListener('input', () => { const r = getRecord(record.id); if (r) { r.note = noteInput.value; save(); } });
+        noteCell.appendChild(noteInput); tr.appendChild(noteCell);
+        const stateCell = document.createElement('td'); stateCell.className = 'actions-cell';
+        const suspendButton = button(record.suspended ? '↩ Reativar' : '⏸ Suspender', 'neutral small-btn chrono-suspend', record.suspended ? 'Reativar este tempo nos validados' : 'Suspender este tempo e removê-lo dos validados', () => {
+          const r = getRecord(record.id); if (!r) return;
+          r.suspended = !r.suspended;
+          r.validated = !r.suspended;
+          if (r.validated && !r.validationOrder) r.validationOrder = nextValidationOrder++;
+          if (r.suspended) selectedIds.delete(String(r.id));
+          render(); save();
+        });
+        stateCell.appendChild(suspendButton);
+        tr.appendChild(stateCell); $('chronoRows').appendChild(tr);
+      });
+    }
+    function makeSortHeader(label, key) {
+      const th = document.createElement('th');
+      const sortButton = button(label, 'sort-button', `Ordenar por ${label.toLocaleLowerCase('pt-PT')}`, () => {
+        if (validSort.key === key) validSort.direction = validSort.direction === 'asc' ? 'desc' : 'asc';
+        else { validSort.key = key; validSort.direction = 'asc'; }
+        renderValid();
+      });
+      if (validSort.key === key) sortButton.textContent = `${label} ${validSort.direction === 'asc' ? '↑' : '↓'}`;
+      th.appendChild(sortButton); return th;
+    }
+    function renderValid() {
+      $('validCount').textContent = validatedRecords().filter(record => !isAssigned(record.id)).length;
+      const container = $('validGroups'); container.replaceChildren();
+      const transferredSessionIds = new Set(references.flatMap(ref => (ref.measurements || [])
+        .filter(m => m.sourceSessionId).map(m => String(m.sourceSessionId))));
+      const visiblePending = r => !isAssigned(r.id) && (r.validated || (r.suspended && !transferredSessionIds.has(String(r.sessionId))));
+      const withRecords = sessions.filter(session => sessionRecords(session.id).some(visiblePending))
+        .sort((a,b) => Number(a.number || 0) - Number(b.number || 0));
+      if (!withRecords.length) {
+        const empty = document.createElement('div'); empty.className = 'empty';
+        empty.textContent = 'Sem sessões pendentes.';
+        container.appendChild(empty);
+      }
+      withRecords.forEach(session => {
+        const groupRecords = sessionRecords(session.id).filter(visiblePending);
+        const validated = groupRecords.filter(r => r.validated);
+        const pendingCount = validated.length;
+        const group = document.createElement('section'); group.className = 'session-group';
+        const header = document.createElement('div'); header.className = 'session-group-head';
+        const titleArea = document.createElement('div');
+        const title = document.createElement('h3'); title.textContent = sessionName(session);
+        const dates = document.createElement('div'); dates.className = 'measurement-meta';
+        dates.textContent = session.startedAt ? new Date(session.startedAt).toLocaleString('pt-PT') : 'Data de início não disponível';
+        titleArea.append(title, dates);
+        const actions = document.createElement('div'); actions.className = 'row-actions session-actions';
+        const counts = document.createElement('span'); counts.className = 'pill';
+        counts.textContent = `${pendingCount} validado(s) · ${groupRecords.filter(r=>r.suspended).length} suspenso(s)`; actions.appendChild(counts);
+        const include = document.createElement('label'); include.className = 'include-session';
+        const check = document.createElement('input'); check.type = 'checkbox'; check.className = 'inline-check';
+        const selectable = validated.filter(r => !isAssigned(r.id));
+        check.checked = selectable.length > 0 && selectable.every(r => selectedIds.has(String(r.id)));
+        check.disabled = selectable.length === 0;
+        check.addEventListener('change', () => {
+          if (check.checked) {
+            selectedIds.clear();
+            selectable.forEach(r => selectedIds.add(String(r.id)));
+          } else {
+            selectable.forEach(r => selectedIds.delete(String(r.id)));
+          }
+          updateSelectionControls(); renderValid();
+        });
+        include.append(check, document.createTextNode(' Incluir')); actions.appendChild(include);
+        header.append(titleArea, actions); group.appendChild(header);
+        const wrap = document.createElement('div'); wrap.className = 'table-wrap';
+        const table = document.createElement('table'); table.style.minWidth = '650px';
+        const thead = document.createElement('thead'); const hr = document.createElement('tr');
+        ['N.º','Intervalo','Observação','Estado / opções'].forEach(label => { const th = document.createElement('th'); th.textContent = label; hr.appendChild(th); });
+        thead.appendChild(hr); table.appendChild(thead);
+        const tbody = document.createElement('tbody');
+        groupRecords.forEach(record => {
+          const tr = document.createElement('tr');
+          if (record.suspended) tr.style.opacity = '.48';
+          cell(tr, record.number); cell(tr, format(record.split), 'num');
+          const note = document.createElement('td'); note.textContent = record.note || '—'; tr.appendChild(note);
+          const opts = document.createElement('td');
+          if (record.suspended) {
+            opts.appendChild(button('Não suspender', 'neutral small-btn', 'Reativar este tempo', () => {
+              const r = getRecord(record.id); if (!r) return;
+              r.suspended = false; r.validated = true; r.validationOrder = nextValidationOrder++;
+              render(); save();
+            }));
+          } else {
+            opts.appendChild(button('Suspender', 'neutral small-btn', 'Suspender este tempo e retirá-lo da lista de tempos validados', () => {
+              const r = getRecord(record.id); if (!r) return;
+              r.validated = false; r.suspended = true; r.validationOrder = null; selectedIds.delete(String(r.id));
+              render(); save();
+            }));
+          }
+          tr.appendChild(opts); tbody.appendChild(tr);
+        });
+        table.appendChild(tbody); wrap.appendChild(table); group.appendChild(wrap);
+        container.appendChild(group);
+      });
+      updateSelectionControls();
+    }
+    function updateSelectionControls() {
+      for (const id of Array.from(selectedIds)) {
+        const record = getRecord(id);
+        if (!record || !record.validated || record.suspended || isAssigned(id)) selectedIds.delete(id);
+      }
+      const chosenSession = selectedSessionId();
+      const session = chosenSession ? sessions.find(s => String(s.id) === chosenSession) : null;
+      const selectedCount = selectedIds.size;
+      $('selectionCount').textContent = session ? `${sessionName(session)} · ${selectedCount} tempo(s) incluído(s)` : 'Nenhuma sessão incluída';
+      const hasReference = Boolean($('referenceForTransfer').value.trim());
+      $('sendToReferences').disabled = selectedCount === 0 || !session || !hasReference;
+      $('sendToReferences').textContent = selectedCount ? `Enviar ${selectedCount} tempo(s)` : 'Enviar para a referência';
+    }
+    function sendSelectedSessionToReferences() {
+      const refName = $('referenceForTransfer').value.trim();
+      if (!refName) {
+        $('transferMessage').textContent = 'Escreve o número da referência macho/peça.';
+        $('referenceForTransfer').focus();
+        return;
+      }
+      const ids = Array.from(selectedIds).filter(id => {
+        const record = getRecord(id);
+        return record && record.validated && !record.suspended && !isAssigned(id);
+      });
+      if (!ids.length) {
+        $('transferMessage').textContent = 'Seleciona uma sessão com tempos validados através da opção «Incluir».';
+        return;
+      }
+      const sessionIds = new Set(ids.map(id => String(getRecord(id).sessionId)));
+      if (sessionIds.size !== 1) {
+        $('transferMessage').textContent = 'Envia uma sessão de cada vez.';
+        return;
+      }
+      const sourceSessionId = Array.from(sessionIds)[0];
+      const session = sessions.find(item => String(item.id) === sourceSessionId);
+      const orderedIds = sessionRecords(sourceSessionId)
+        .filter(record => ids.some(id => String(id) === String(record.id)))
+        .map(record => record.id);
+      const ref = createReference(refName);
+      const order = (ref.measurements || []).reduce((max, measurement) => Math.max(max, Number(measurement.order) || 0), 0) + 1;
+      const measurement = {
+        id: makeId('measurement'),
+        order,
+        label: ordinal(order),
+        createdAt: new Date().toISOString(),
+        sourceSessionId,
+        recordIds: orderedIds.slice()
+      };
+      if (!Array.isArray(ref.measurements)) ref.measurements = [];
+      ref.measurements.push(measurement);
+      selectedReferenceId = ref.id;
+      if (String(currentSessionId) === String(sourceSessionId)) {
+        const finalTime = now();
+        running = false;
+
+        session.archived = true;
+        session.endedAt = new Date().toISOString();
+        session.finalElapsed = finalTime;
+        session.finalLastSplit = lastSplit;
+        createSession();
+      }
+      selectedIds.clear();
+      $('referenceForTransfer').value = '';
+      $('transferMessage').textContent = `${session ? sessionName(session) : 'Sessão'} guardada na referência ${ref.name} como ${measurement.label}.`;
+      render();
+      save();
+    }
+    function unvalidateRecord(id) {
+      const record = getRecord(id); if (!record) return;
+      const assigned = findMeasurementForRecord(id);
+      if (assigned) {
+        const ok = confirm(`Este tempo está incluído na referência ${assigned.ref.name}, na ${assigned.measurement.label}. Ao retirar a validação, também será retirado dessa medição. Continuar?`);
+        if (!ok) return;
+        assigned.measurement.recordIds = assigned.measurement.recordIds.filter(recordId => String(recordId) !== String(id));
+      }
+      record.validated = false; record.suspended = false; record.validationOrder = null;
+      selectedIds.delete(String(id)); render(); save();
+    }
+    function validateSessionRemaining(sessionId) {
+      const toValidate = sessionRecords(sessionId).filter(r => !r.validated && !r.suspended);
+      if (!toValidate.length) return;
+      toValidate.forEach(record => { record.validated = true; record.validationOrder = nextValidationOrder++; });
+      render(); save();
+    }
+    function openSessionDialog(sessionId) {
+      const session = sessions.find(s => String(s.id) === String(sessionId));
+      if (!session) return;
+      dialogSessionId = session.id;
+      $('dialogTitle').textContent = `Dados do cronómetro · ${sessionName(session)}`;
+      const startText = session.startedAt ? new Date(session.startedAt).toLocaleString('pt-PT') : 'Não disponível';
+      const endText = session.endedAt ? new Date(session.endedAt).toLocaleString('pt-PT') : (String(session.id) === String(currentSessionId) ? 'Sessão atual' : 'Não disponível');
+      const finalTime = session.archived ? session.finalElapsed : (String(session.id) === String(currentSessionId) ? now() : session.finalElapsed);
+      $('dialogSubtitle').textContent = `Início: ${startText} · Fim: ${endText} · Tempo decorrido: ${format(finalTime)}`;
+      const list = sessionRecords(session.id);
+      $('dialogStats').textContent = `${list.length} registo(s) · ${list.filter(r=>r.validated).length} validado(s) · ${list.filter(r=>!r.validated && r.suspended).length} suspenso(s) · ${list.filter(r=>!r.validated && !r.suspended).length} por validar`;
+      const body = $('dialogBody'); body.replaceChildren();
+      if (!list.length) {
+        const empty = document.createElement('div'); empty.className = 'empty'; empty.textContent = 'Sem tempos registados.'; body.appendChild(empty);
+      } else {
+        const wrap = document.createElement('div'); wrap.className = 'table-wrap';
+        const table = document.createElement('table'); table.style.minWidth = '660px';
+        const thead = document.createElement('thead'); const hr = document.createElement('tr');
+        ['N.º','Intervalo','Tempo total','Observação','Estado'].forEach(label => { const th = document.createElement('th'); th.textContent = label; hr.appendChild(th); });
+        thead.appendChild(hr); table.appendChild(thead);
+        const tbody = document.createElement('tbody');
+        list.forEach(record => {
+          const tr = document.createElement('tr');
+          cell(tr, record.number); cell(tr, format(record.split), 'num'); cell(tr, format(record.total), 'num');
+          cell(tr, record.note || '—'); cell(tr, stateLabel(record)); tbody.appendChild(tr);
+        });
+        table.appendChild(tbody); wrap.appendChild(table); body.appendChild(wrap);
+      }
+      const dialog = $('chronoDialog');
+      if (typeof dialog.showModal === 'function') dialog.showModal(); else dialog.setAttribute('open', '');
+    }
+    function renderReferenceList() {
+      const list = $('referenceList'); list.replaceChildren();
+      const sorted = references.slice().sort((a,b) => a.name.localeCompare(b.name, 'pt-PT', {numeric:true, sensitivity:'base'}));
+      $('referenceListEmpty').hidden = sorted.length > 0;
+      sorted.forEach(ref => {
+        const count = (ref.measurements || []).length;
+        const times = (ref.measurements || []).reduce((sum,m) => sum + (m.recordIds || []).length, 0);
+        const item = button('', 'reference-item', `Abrir referência ${ref.name}`, () => { selectedReferenceId = ref.id; renderReferences(); });
+        item.setAttribute('aria-pressed', String(ref.id === selectedReferenceId));
+        const name = document.createElement('span'); name.className = 'reference-name'; name.textContent = ref.name;
+        const meta = document.createElement('span'); meta.className = 'reference-meta'; meta.textContent = `${count} medição(ões) · ${times} tempo(s)`;
+        item.append(name, meta); list.appendChild(item);
+      });
+    }
+    function renderReferences() {
+      $('refsCount').textContent = references.length;
+      renderReferenceList();
+      const ref = references.find(item => item.id === selectedReferenceId);
+      const detail = $('referenceDetail'); detail.replaceChildren();
+      if (!ref) {
+        const msg = document.createElement('div'); msg.className = 'empty';
+        msg.textContent = references.length ? 'Seleciona uma referência.' : 'Sem referências.';
+        detail.appendChild(msg); return;
+      }
+      const title = document.createElement('div'); title.className = 'table-head';
+      const headingWrap = document.createElement('div');
+      const heading = document.createElement('h2'); heading.textContent = `Referência ${ref.name}`;
+      const helper = document.createElement('div'); helper.className = 'hint'; helper.textContent = `${(ref.measurements || []).length} medição(ões) registada(s)`;
+      headingWrap.append(heading, helper); title.appendChild(headingWrap); detail.appendChild(title);
+      const editHint = document.createElement('p'); editHint.className = 'hint'; editHint.textContent = 'As alterações nesta referência não modificam o histórico original do cronómetro. Tempos: HH:MM:SS.cc ou segundos (ex.: 12,50). Confirma com Enter ou ao sair do campo.'; detail.appendChild(editHint);
+      const measurements = (ref.measurements || []).slice().sort((a,b) => a.order - b.order);
+      if (!measurements.length) {
+        const empty = document.createElement('div'); empty.className = 'empty'; empty.textContent = 'Sem medições nesta referência.'; detail.appendChild(empty);
+      }
+      measurements.forEach(measurement => {
+        const card = document.createElement('article'); card.className = 'measurement-card';
+        const head = document.createElement('div'); head.className = 'measurement-head';
+        const left = document.createElement('div');
+        const h = document.createElement('h3'); h.textContent = measurement.label;
+        const session = measurement.sourceSessionId ? sessions.find(s => String(s.id) === String(measurement.sourceSessionId)) : null;
+        const dateText = measurement.createdAt ? new Date(measurement.createdAt).toLocaleString('pt-PT') : 'Data não disponível';
+        const parts = [dateText, session ? sessionName(session) : ''].filter(Boolean);
+        const meta = document.createElement('div'); meta.className = 'measurement-meta'; meta.textContent = parts.join(' · ');
+        left.append(h, meta); head.appendChild(left);
+        const headActions = document.createElement('div'); headActions.className = 'row-actions';
+        const count = document.createElement('span'); count.className = 'pill'; count.textContent = `${(measurement.recordIds || []).length} tempo(s)`; headActions.appendChild(count);
+        headActions.appendChild(button('↓ CSV', 'neutral small-btn', 'Exportar esta medição para CSV', () => {
+          const measurementRecords = (measurement.recordIds || []).map(id => getRecord(id)).filter(Boolean);
+          exportMeasurementCsv(ref, measurement, measurementRecords);
+        }));
+        if (measurement.sourceSessionId) headActions.appendChild(button('Histórico do cronómetro', 'neutral small-btn', 'Consultar todos os registos da sessão original', () => openSessionDialog(measurement.sourceSessionId)));
+        head.appendChild(headActions); card.appendChild(head);
+        const measurementRecords = (measurement.recordIds || []).map(id => getRecord(id)).filter(Boolean);
+        if (!measurementRecords.length) {
+          const empty = document.createElement('div'); empty.className = 'empty'; empty.textContent = 'Esta medição não tem tempos associados.'; card.appendChild(empty);
+        } else {
+          const wrap = document.createElement('div'); wrap.className = 'table-wrap';
+          const table = document.createElement('table'); table.className = 'measurement-table';
+          const thead = document.createElement('thead'); const trh = document.createElement('tr');
+          ['N.º','Intervalo','Observação'].forEach(label => { const th = document.createElement('th'); th.textContent = label; trh.appendChild(th); });
+          thead.appendChild(trh); table.appendChild(thead);
+          const tbody = document.createElement('tbody');
+          measurementRecords.forEach((record,index) => {
+            const tr = document.createElement('tr');
+            cell(tr, index + 1);
+            const timeCell = document.createElement('td');
+            const timeInput = document.createElement('input');
+            timeInput.type = 'text'; timeInput.className = 'editable-time';
+            timeInput.value = format(referenceValue(measurement, record, 'split'));
+            timeInput.setAttribute('aria-label', `Intervalo do tempo ${index + 1} da ${measurement.label}`);
+            timeInput.title = 'HH:MM:SS.cc ou segundos, por exemplo 12,50';
+            const commitTime = () => {
+              const ms = parseTime(timeInput.value);
+              if (ms === null) {
+                timeInput.setCustomValidity('Introduz HH:MM:SS.cc ou segundos, por exemplo 12,50.');
+                timeInput.reportValidity();
+                return;
+              }
+              timeInput.setCustomValidity('');
+              if (ms !== referenceValue(measurement, record, 'split')) updateReferenceValue(measurement, record, 'split', ms);
+              else timeInput.value = format(referenceValue(measurement, record, 'split'));
+            };
+            timeInput.addEventListener('change', commitTime);
+            timeInput.addEventListener('input', () => timeInput.setCustomValidity(''));
+            timeInput.addEventListener('keydown', event => {
+              if (event.key === 'Enter') { event.preventDefault(); timeInput.blur(); }
+              if (event.key === 'Escape') { timeInput.value = format(referenceValue(measurement, record, 'split')); timeInput.setCustomValidity(''); timeInput.blur(); }
+            });
+            timeCell.appendChild(timeInput); tr.appendChild(timeCell);
+            const noteCell = document.createElement('td');
+            const noteInput = document.createElement('input');
+            noteInput.type = 'text'; noteInput.className = 'note-input';
+            noteInput.value = referenceValue(measurement, record, 'note') || ''; noteInput.placeholder = 'Escrever observação';
+            noteInput.setAttribute('aria-label', `Observação do tempo ${index + 1} da ${measurement.label}`);
+            noteInput.addEventListener('input', () => updateReferenceValue(measurement, record, 'note', noteInput.value));
+            noteCell.appendChild(noteInput); tr.appendChild(noteCell);
+            tbody.appendChild(tr);
+          });
+          table.appendChild(tbody); wrap.appendChild(table); card.appendChild(wrap);
+        }
+        detail.appendChild(card);
+      });
+    }
+    function createReference(name) {
+      const clean = String(name || '').trim(); if (!clean) return null;
+      let ref = references.find(r => r.name.toLocaleLowerCase('pt-PT') === clean.toLocaleLowerCase('pt-PT'));
+      if (!ref) { ref = {id: makeId('ref'), name: clean, createdAt: new Date().toISOString(), measurements: []}; references.push(ref); }
+      selectedReferenceId = ref.id; return ref;
+    }
+    function render() {
+      const activeRecords = sessionRecords(currentSessionId);
+      $('clock').textContent = format(now());
+      $('status').textContent = running ? '● Cronómetro em curso' : (elapsed > 0 ? 'Pausado' : 'Parado');
+      $('start').textContent = running ? 'Ⅱ Pausar' : (elapsed > 0 ? '▶ Continuar' : '▶ Iniciar');
+      $('lap').disabled = !running;
+      $('count').textContent = activeRecords.length;
+      const latest = activeRecords.reduce((a,b) => !a || b.number > a.number ? b : a, null);
+      $('last').textContent = latest ? format(latest.split) : '—';
+      $('chronoTab').setAttribute('aria-selected', String(activeTab === 'chrono'));
+      $('validTab').setAttribute('aria-selected', String(activeTab === 'valid'));
+      $('refsTab').setAttribute('aria-selected', String(activeTab === 'refs'));
+      $('chronoPanel').hidden = activeTab !== 'chrono';
+      $('validPanel').hidden = activeTab !== 'valid';
+      $('refsPanel').hidden = activeTab !== 'refs';
+      renderTimerPicks(); renderChronometer(); renderValid(); renderReferences();
+    }
+    function switchTab(tab) { activeTab = tab; render(); }
+    function normalizeReferences(source) {
+      return Array.isArray(source) ? source.map(ref => ({
+        id: ref.id || makeId('ref'), name: String(ref.name || '').trim(),
+        createdAt: ref.createdAt || new Date().toISOString(),
+        measurements: Array.isArray(ref.measurements) ? ref.measurements.map((m,index) => ({
+          id: m.id || makeId('measurement'), order: Number(m.order) || index+1,
+          label: `${ordinal(Number(m.order) || index+1)}`,
+          createdAt: m.createdAt || new Date().toISOString(),
+          sourceSessionId: m.sourceSessionId || null,
+          recordIds: Array.isArray(m.recordIds) ? m.recordIds : [],
+          edits: m.edits && typeof m.edits === 'object' && !Array.isArray(m.edits) ? m.edits : {}
+        })) : []
+      })).filter(ref => ref.name) : [];
+    }
+    function normalizeRecords(source) {
+      return Array.isArray(source) ? source.map((r,index) => {
+        const number = Number.isFinite(Number(r.number)) ? Number(r.number) : index + 1;
+        return {
+          id: r.id != null ? r.id : number, number,
+          split: Math.max(0, Number(r.split) || 0), total: Math.max(0, Number(r.total) || 0),
+          note: typeof r.note === 'string' ? r.note : '',
+          validated: r.validated === true, suspended: r.suspended === true,
+          validationOrder: Number.isFinite(Number(r.validationOrder)) && Number(r.validationOrder) > 0 ? Number(r.validationOrder) : null,
+          sessionId: r.sessionId || null
+        };
+      }) : [];
+    }
+    function load() {
+      let data = null;
+      try { data = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'); }
+      catch (e) { console.warn('Não foi possível ler os dados anteriores.', e); }
+      if (data) {
+        records = normalizeRecords(data.records);
+        references = normalizeReferences(data.references);
+        (Array.isArray(data.pendingSessions) ? data.pendingSessions : []).forEach(item => {
+          (Array.isArray(item.recordIds) ? item.recordIds : []).forEach(id => {
+            const record = records.find(r => String(r.id) === String(id));
+            if (record && !findMeasurementForRecord(id)) {
+              record.validated = true;
+              record.suspended = false;
+              if (!record.validationOrder) record.validationOrder = nextValidationOrder++;
+            }
+          });
+        });
+        const savedElapsed = Math.max(0, Number(data.elapsed) || 0);
+        const savedLastSplit = Math.max(0, Number(data.lastSplit) || 0);
+        const hasSessionModel = Array.isArray(data.sessions) && data.sessions.length > 0 && data.currentSessionId;
+        if (hasSessionModel) {
+          sessions = data.sessions.map((s,index) => ({
+            id: s.id || makeId('session'), number: Number(s.number) || index+1,
+            label: String(s.label || `Sessão ${Number(s.number) || index+1} do cronómetro`),
+            startedAt: s.startedAt || null, endedAt: s.endedAt || null,
+            archived: s.archived === true, finalElapsed: Math.max(0, Number(s.finalElapsed) || 0),
+            finalLastSplit: Math.max(0, Number(s.finalLastSplit) || 0)
+          }));
+          currentSessionId = String(data.currentSessionId);
+          if (!sessions.some(s => String(s.id) === currentSessionId)) {
+            nextSessionNumber = Math.max(1, ...sessions.map(s => Number(s.number)||0)) + 1;
+            elapsed = 0; lastSplit = 0; createSession();
+          } else {
+            elapsed = savedElapsed; lastSplit = savedLastSplit;
+            records.forEach(record => { if (!record.sessionId) record.sessionId = currentSessionId; });
+          }
+          nextSessionNumber = Math.max(Number(data.nextSessionNumber)||1, Math.max(0,...sessions.map(s=>Number(s.number)||0))+1);
+          const activeNumbers = sessionRecords(currentSessionId).map(r => r.number);
+          nextNumber = Math.max(Number(data.nextNumber)||1, (activeNumbers.length ? Math.max(...activeNumbers)+1 : 1));
+        } else {
+          sessions = []; elapsed = 0; lastSplit = 0; nextNumber = 1;
+          if (records.length || savedElapsed > 0 || savedLastSplit > 0) {
+            const oldSession = {
+              id: makeId('session'), number: 1, label: 'Sessão anterior (dados importados)',
+              startedAt: null, endedAt: new Date().toISOString(), archived: true,
+              finalElapsed: savedElapsed, finalLastSplit: savedLastSplit
+            };
+            sessions.push(oldSession);
+            records.forEach(record => { record.sessionId = oldSession.id; });
+            nextSessionNumber = 2;
+          }
+          createSession();
+        }
+        const legacyValidated = records.filter(r => r.validated && !r.validationOrder).sort((a,b) => a.number-b.number);
+        let order = 1; legacyValidated.forEach(record => { record.validationOrder = order++; });
+        const highestValidation = records.reduce((max,r) => Math.max(max, r.validationOrder || 0), 0);
+        nextValidationOrder = Math.max(Number(data.nextValidationOrder)||1, highestValidation+1);
+      } else {
+        sessions = []; records = []; references = [];
+        elapsed = 0; lastSplit = 0; nextNumber = 1; nextValidationOrder = 1; nextSessionNumber = 1;
+        createSession();
+      }
+      const originalSlot = {running:false,startedAt:0,elapsed,lastSplit,currentSessionId,nextNumber};
+      if (data && Array.isArray(data.timerSlots) && data.timerSlots.length === 3) {
+        timerSlots = data.timerSlots.map(slot => ({running:slot.running===true,startedAt:Number(slot.startedAt)||0,elapsed:Math.max(0,Number(slot.elapsed)||0),lastSplit:Math.max(0,Number(slot.lastSplit)||0),currentSessionId:slot.currentSessionId||null,nextNumber:Math.max(1,Number(slot.nextNumber)||1)}));
+        activeTimer = Math.max(0,Math.min(2,Number(data.activeTimer)||0));
+      } else {
+        timerSlots[0] = originalSlot;
+        for(let i=1;i<3;i++) {
+          const session = createSession();
+          timerSlots[i] = {running:false,startedAt:0,elapsed:0,lastSplit:0,currentSessionId:session.id,nextNumber:1};
+        }
+        activeTimer = 0;
+      }
+      restoreSlot(activeTimer);
+      timer = setInterval(() => { if(running) $('clock').textContent=format(now()); }, 40);
+      render(); save();
+    }
+  
+    $('timerPrev').addEventListener('click', () => switchTimer(activeTimer-1));
+    $('timerNext').addEventListener('click', () => switchTimer(activeTimer+1));
+    let swipeStart = null;
+    $('swipeArea').addEventListener('touchstart', e => { if(e.touches.length===1 && !e.target.closest('input,button,.table-wrap')) swipeStart={x:e.touches[0].clientX,y:e.touches[0].clientY}; }, {passive:true});
+    $('swipeArea').addEventListener('touchend', e => { if(!swipeStart)return; const dx=e.changedTouches[0].clientX-swipeStart.x,dy=e.changedTouches[0].clientY-swipeStart.y; if(Math.abs(dx)>65 && Math.abs(dx)>Math.abs(dy)*1.5) switchTimer(activeTimer+(dx<0?1:-1)); swipeStart=null; }, {passive:true});
+    $('exportChrono').addEventListener('click', exportChronometerCsv);
+    $('exportValid').addEventListener('click', exportValidatedCsv);
+    $('start').addEventListener('click', () => {
+      if (running) {
+        elapsed = now(); running = false; save();
+      } else {
+        startedAt = Date.now(); running = true; save();
+      }
+      render();
+    });
+    
+    // 4. Integração do Firebase na gravação do tempo (Registar Tempo)
+    $('lap').addEventListener('click', () => {
+      if (!running) return;
+      const total = now();
+      const novoRegistro = {
+        id: makeId('time'), number: nextNumber, split: total-lastSplit, total, note: '',
+        validated: true, suspended: false, validationOrder: nextValidationOrder++, sessionId: currentSessionId
+      };
+      records.push(novoRegistro);
+      nextNumber++; lastSplit = total; 
+      render(); 
+      save();
+      enviarParaFirestore(novoRegistro); // Envia imediatamente para a nuvem
+    });
+    
+    $('reset').addEventListener('click', () => {
+      const endingTime = now();
+      running = false;
+
+      const oldSession = currentSession();
+      if (oldSession) {
+        oldSession.archived = true;
+        oldSession.endedAt = new Date().toISOString();
+        oldSession.finalElapsed = endingTime;
+        oldSession.finalLastSplit = lastSplit;
+      }
+      createSession();
+      activeTab = 'chrono';
+      render(); save();
+    });
+    $('chronoTab').addEventListener('click', () => switchTab('chrono'));
+    $('validTab').addEventListener('click', () => switchTab('valid'));
+    $('refsTab').addEventListener('click', () => switchTab('refs'));
+    $('referenceForTransfer').addEventListener('input', updateSelectionControls);
+    $('sendToReferences').addEventListener('click', sendSelectedSessionToReferences);
+    $('createReference').addEventListener('click', () => {
+      const name = $('newReferenceInput').value.trim();
+      if (!name) { $('newReferenceInput').focus(); return; }
+      const ref = createReference(name); $('newReferenceInput').value = '';
+      switchTab('refs'); selectedReferenceId = ref.id; render(); save();
+    });
+    $('newReferenceInput').addEventListener('keydown', event => { if (event.key === 'Enter') $('createReference').click(); });
+    $('closeSessionDialog').addEventListener('click', () => $('chronoDialog').close());
+    $('exportSessionDialog').addEventListener('click', () => { if (dialogSessionId) exportSessionCsv(dialogSessionId); });
+    $('chronoDialog').addEventListener('click', event => { if (event.target === $('chronoDialog')) $('chronoDialog').close(); });
+  
+    load();
+    if ('serviceWorker' in navigator && location.protocol === 'https:') {
+      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(console.warn));
+    }
+  </script>
+  <footer style="text-align:center;font-size:11px;color:#a4adbc;padding:8px">Visual nesta aplicação gerado com Microsoft Copilot.</footer>
+  </body>
+  </html>
